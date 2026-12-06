@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#514293">
+  <title>TicketHub | Event Reservations</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome"><span class="brand-mark">🎟</span> TicketHub</a>
+    <div class="top-actions">
+      <span id="sessionLabel" class="session-label"></span>
+      <button id="logoutBtn" class="btn btn-outline hidden" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="authView" class="auth-layout">
+      <div class="hero-copy">
+        <span class="eyebrow">YOUR NEXT EXPERIENCE STARTS HERE</span>
+        <h1>Find your next<br><span class="accent">great event.</span></h1>
+        <p>Discover events, reserve your seats, and keep every ticket in one place.</p>
+        <div class="hero-points"><span>✓ Simple booking</span><span>✓ Secure sign in</span><span>✓ Instant confirmation</span></div>
+      </div>
+      <div class="auth-card">
+        <div class="tabs">
+          <button class="tab active" data-auth-tab="login" type="button">Sign in</button>
+          <button class="tab" data-auth-tab="register" type="button">Create account</button>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <h2>Welcome back</h2><p class="muted">Sign in to continue to TicketHub.</p>
+          <label>Username<input name="username" required autocomplete="username" placeholder="Enter your username"></label>
+          <label>Password<input name="password" type="password" required autocomplete="current-password" placeholder="Enter your password"></label>
+          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+          <p class="hint">Demo accounts are listed in the project README.</p>
+        </form>
+        <form id="registerForm" class="auth-form hidden">
+          <h2>Create your account</h2><p class="muted">Choose how you want to use TicketHub.</p>
+          <label>Full name<input name="fullName" required maxlength="80" placeholder="Your full name"></label>
+          <label>Username<input name="username" required minlength="3" maxlength="40" autocomplete="username" placeholder="Choose a username"></label>
+          <label>Password<input name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters"></label>
+          <label>Account role<select name="role" required>
+            <option value="" selected disabled>Choose your role</option>
+            <option value="CUSTOMER">Customer — reserve event tickets</option>
+            <option value="ORGANIZER">Organizer — create and manage events</option>
+          </select></label>
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow">TICKETHUB DASHBOARD</span><h1 id="welcomeTitle">Hello!</h1><p class="muted" id="welcomeSubtitle">Manage your events and reservations.</p></div>
+        <span id="rolePill" class="role-pill">CUSTOMER</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Dashboard sections">
+        <button class="nav-tab active" data-view="events" type="button"><span aria-hidden="true">🎫</span> Events</button>
+        <button class="nav-tab" data-view="reservations" id="reservationsTab" type="button"><span aria-hidden="true">🧾</span> My reservations</button>
+        <button class="nav-tab hidden" data-view="manage" id="manageTab" type="button">Manage events</button>
+        <button class="nav-tab hidden" data-view="admin" id="adminTab" type="button">Admin</button>
+      </nav>
+
+      <section id="eventsPanel" class="panel">
+        <div class="section-heading"><div><h2>Discover events</h2><p class="muted">Browse available events and reserve your seats.</p></div><button id="refreshEvents" class="btn btn-outline" type="button">Refresh</button></div>
+        <div id="eventsGrid" class="event-grid"><div class="empty-state">Loading events…</div></div>
+      </section>
+
+      <section id="reservationsPanel" class="panel hidden">
+        <div class="section-heading"><div><h2 id="reservationsHeading">My reservations</h2><p class="muted">Your booking history and ticket status.</p></div><button id="refreshReservations" class="btn btn-outline" type="button">Refresh</button></div>
+        <div id="reservationsTable" class="table-wrap"></div>
+      </section>
+
+      <section id="managePanel" class="panel hidden">
+        <div class="section-heading"><div><h2>Manage events</h2><p class="muted">Create and update events you organize.</p></div><button id="newEventBtn" class="btn btn-primary" type="button">+ Create event</button></div>
+        <div id="managedEvents" class="table-wrap"></div>
+      </section>
+
+      <section id="adminPanel" class="panel hidden">
+        <div class="section-heading"><div><h2>Administration</h2><p class="muted">System overview and account management.</p></div><button id="refreshAdmin" class="btn btn-outline" type="button">Refresh data</button></div>
+        <div id="statsGrid" class="stats-grid"></div>
+        <div class="admin-subheading"><h3>Registered users</h3><p class="muted">Update a user's display name or remove an account when permitted.</p></div>
+        <div id="usersTable" class="table-wrap"></div>
+        <div class="admin-subheading"><h3>All reservations</h3></div>
+        <div id="adminReservations" class="table-wrap"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="eventDialog" class="modal">
+    <form id="eventForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">EVENT DETAILS</span><h2 id="eventDialogTitle">Create event</h2></div><button type="button" class="icon-btn" data-close="eventDialog" aria-label="Close">×</button></div>
+      <input type="hidden" name="id">
+      <label>Event name<input name="name" required maxlength="100"></label>
+      <label>Description<textarea name="description" rows="3" maxlength="500"></textarea></label>
+      <label>Venue<input name="venue" required maxlength="120"></label>
+      <div class="form-row"><label>Date and time<input name="eventDate" type="datetime-local" required></label><label>Total seats<input name="totalSeats" type="number" min="1" required></label></div>
+      <label>Ticket price<input name="ticketPrice" type="number" min="0" step="0.01" required></label>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close="eventDialog">Cancel</button><button class="btn btn-primary" type="submit">Save event</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="userDialog" class="modal">
+    <form id="userForm" method="dialog">
+      <div class="modal-heading"><div><span class="eyebrow">USER ACCOUNT</span><h2>Edit user</h2></div><button type="button" class="icon-btn" data-close="userDialog" aria-label="Close">×</button></div>
+      <input type="hidden" name="id">
+      <label>Username<input name="username" disabled></label>
+      <label>Full name<input name="fullName" required maxlength="80"></label>
+      <p class="hint">Role is not changed by this form.</p>
+      <div class="modal-actions"><button type="button" class="btn btn-outline" data-close="userDialog">Cancel</button><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
